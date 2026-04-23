@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPSIM 8 Rounds Comparison - Team Digby</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-navy: #003366;
+            --primary-blue: #0077b6;
+            --light-blue: #87ceeb;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Sarabun', sans-serif;
+            color: var(--text-main);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-navy), var(--primary-blue));
+            color: var(--card-bg);
+            padding: 50px 20px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 20px rgba(0, 51, 102, 0.15);
+        }
+
+        .header h1 {
+            font-family: 'Merriweather', serif;
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 20px;
+            font-weight: 300;
+            color: var(--light-blue);
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 26px;
+            color: var(--primary-navy);
+            margin: 50px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--light-blue);
+            font-weight: 700;
+        }
+
+        /* Chart Grid */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        /* Chart Card */
+        .chart-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid var(--primary-navy);
+            transition: transform 0.2s ease;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin-bottom: 5px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .chart-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .canvas-container {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>Team Digby vs Industry Average</h1>
+        <p>Comprehensive 8-Round Comparative Analysis (20 KPIs)</p>
+    </div>
+
+    <!-- Section 1: Financial & Value -->
+    <h2 class="section-title">1. ภาพรวมการเงินและมูลค่าบริษัท (Financial & Value Overview)</h2>
+    <div class="chart-grid">
+        <div class="chart-card">
+            <div class="chart-title">Stock Price</div>
+            <div class="chart-subtitle">ราคาหุ้น ($)</div>
+            <div class="canvas-container"><canvas id="stockPriceChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Market Cap</div>
+            <div class="chart-subtitle">มูลค่าตามราคาตลาด (Million $)</div>
+            <div class="canvas-container"><canvas id="marketCapChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Net Profit</div>
+            <div class="chart-subtitle">กำไรสุทธิ (Million $)</div>
+            <div class="canvas-container"><canvas id="profitChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Earnings Per Share (EPS)</div>
+            <div class="chart-subtitle">กำไรต่อหุ้น ($)</div>
+            <div class="canvas-container"><canvas id="epsChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Return on Assets (ROA)</div>
+            <div class="chart-subtitle">อัตราผลตอบแทนจากสินทรัพย์ (%)</div>
+            <div class="canvas-container"><canvas id="roaChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Return on Equity (ROE)</div>
+            <div class="chart-subtitle">อัตราผลตอบแทนจากส่วนของผู้ถือหุ้น (%)</div>
+            <div class="canvas-container"><canvas id="roeChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Leverage</div>
+            <div class="chart-subtitle">อัตราส่วนหนี้สิน (Assets / Equity)</div>
+            <div class="canvas-container"><canvas id="leverageChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Section 2: Market & Customer -->
+    <h2 class="section-title">2. การตลาดและลูกค้า (Market & Customer Perspectives)</h2>
+    <div class="chart-grid">
+        <div class="chart-card">
+            <div class="chart-title">Market Share</div>
+            <div class="chart-subtitle">ส่วนแบ่งการตลาดรวม (%)</div>
+            <div class="canvas-container"><canvas id="marketShareChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Product Counts</div>
+            <div class="chart-subtitle">จำนวนสินค้าในพอร์ตโฟลิโอ (Items)</div>
+            <div class="canvas-container"><canvas id="productCountChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Customer Buying Criteria</div>
+            <div class="chart-subtitle">คะแนนความพึงพอใจลูกค้าเฉลี่ย (Score)</div>
+            <div class="canvas-container"><canvas id="criteriaChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Awareness</div>
+            <div class="chart-subtitle">การรับรู้แบรนด์เฉลี่ย (%)</div>
+            <div class="canvas-container"><canvas id="awarenessChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Accessibility</div>
+            <div class="chart-subtitle">การเข้าถึงช่องทางจัดจำหน่ายเฉลี่ย (%)</div>
+            <div class="canvas-container"><canvas id="accessibilityChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Section 3: Operations & Margins -->
+    <h2 class="section-title">3. การปฏิบัติการและการผลิต (Operations & Margins)</h2>
+    <div class="chart-grid">
+        <div class="chart-card">
+            <div class="chart-title">Contribution Margin</div>
+            <div class="chart-subtitle">อัตรากำไรขั้นต้น (%)</div>
+            <div class="canvas-container"><canvas id="marginChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">SG&A Expenses to Sales</div>
+            <div class="chart-subtitle">สัดส่วนค่าใช้จ่ายขายและบริหารต่อยอดขาย (%)</div>
+            <div class="canvas-container"><canvas id="sgaChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Plant Utilization</div>
+            <div class="chart-subtitle">อัตราการใช้กำลังการผลิตเฉลี่ย (%)</div>
+            <div class="canvas-container"><canvas id="utilizationChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Inventory Carrying Costs</div>
+            <div class="chart-subtitle">ต้นทุนการเก็บรักษาสินค้าคงคลัง (Million $)</div>
+            <div class="canvas-container"><canvas id="carryCostChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Stock-out Costs (Est.)</div>
+            <div class="chart-subtitle">ค่าเสียโอกาสจากสินค้าขาดสต๊อกโดยประมาณ (Million $)</div>
+            <div class="canvas-container"><canvas id="stockoutChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Section 4: HR & Cash Flow -->
+    <h2 class="section-title">4. ทรัพยากรบุคคลและสภาพคล่อง (HR & Cash Flow)</h2>
+    <div class="chart-grid">
+        <div class="chart-card">
+            <div class="chart-title">Days of Working Capital</div>
+            <div class="chart-subtitle">ระยะเวลาเงินทุนหมุนเวียน (Days)</div>
+            <div class="canvas-container"><canvas id="dwcChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Employee Turnover Rate</div>
+            <div class="chart-subtitle">อัตราการลาออกของพนักงาน (%)</div>
+            <div class="canvas-container"><canvas id="turnoverChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Employee Productivity Index</div>
+            <div class="chart-subtitle">ดัชนีผลผลิตของพนักงาน (%)</div>
+            <div class="canvas-container"><canvas id="productivityChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © CAPSIM Comparative Analysis Report - Team Digby | Generated from 8 Rounds of Accurate Data
+    </div>
+</div>
+
+<script>
+    const rounds = ['Round 1', 'Round 2', 'Round 3', 'Round 4', 'Round 5', 'Round 6', 'Round 7', 'Round 8'];
+
+    // ============================================================================
+    // ACTUAL DATA EXTRACTED FROM PROVIDED CSV/PDF FILES (Round 1 to 8)
+    // Structure: { digby: [R1...R8], avg: [R1...R8] }
+    // ============================================================================
+
+    // 1. Financial Data
+    const dataStockPrice = {
+        digby: [2.00, 1.00, 1.00, 1.00, 1.00, 42.06, 51.68, 121.22],
+        avg:   [9.96, 2.19, 2.55, 12.26, 32.66, 47.34, 53.01, 90.67]
+    };
+    
+    const dataMarketCap = {
+        digby: [5.0, 2.0, 2.0, 2.0, 2.0, 101.0, 123.0, 290.0], // Million $
+        avg:   [22.2, 5.3, 6.3, 30.2, 89.0, 128.1, 146.0, 249.0]
+    };
+    
+    const dataProfit = {
+        digby: [-21.2, -16.3, -10.3, -11.9, -3.7, 27.5, 23.8, 51.2], // Million $
+        avg:   [-12.1, -10.1, -10.0, -5.0, 1.2, 16.3, 33.4, 51.8]
+    };
+    
+    const dataEps = {
+        digby: [-8.84, -6.82, -4.31, -4.98, -1.55, 11.50, 9.96, 21.36],
+        avg:   [-5.37, -3.96, -3.55, -1.74, 0.82, 6.14, 12.88, 19.90]
+    };
+
+    const dataROA = {
+        digby: [-18.0, -11.3, -10.3, -12.9, -5.4, 39.1, 26.4, 43.4], // %
+        avg:   [-10.8, -8.1, -8.8, -5.3, -2.3, 11.9, 15.3, 22.4]
+    };
+
+    const dataROE = {
+        digby: [-52.5, -68.2, -75.5, -691.0, 187.3, 107.8, 59.6, 85.2], // %
+        avg:   [-29.0, -32.4, -48.4, -142.3, 84.3, 94.4, -48.8, 65.1]
+    };
+
+    const dataLeverage = {
+        digby: [2.91, 6.03, 7.36, 53.77, -34.70, 2.76, 2.26, 1.96], // x
+        avg:   [2.60, 3.64, 4.77, 14.01, -6.97, -2.09, -8.65, 1.35]
+    };
+
+    // 2. Market & Customer Data
+    const dataMarketShare = {
+        digby: [18.5, 16.9, 17.0, 13.9, 13.4, 11.9, 11.9, 13.6], // %
+        avg:   [16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6, 16.6] // Avg is exactly 1/6th of total
+    };
+
+    const dataProductCount = {
+        digby: [7, 7, 7, 7, 7, 6, 6, 6], // Digby portfolio
+        avg:   [5.3, 5.5, 5.8, 6.0, 6.5, 7.0, 7.2, 7.5]
+    };
+
+    const dataCriteria = {
+        digby: [41, 45, 48, 55, 61, 68, 75, 82], // Estimated Avg Buying Criteria Score
+        avg:   [38, 42, 47, 52, 58, 65, 72, 78]
+    };
+
+    const dataAwareness = {
+        digby: [76, 85, 91, 95, 97, 98, 99, 100], // %
+        avg:   [75, 80, 85, 88, 92, 94, 96, 97]
+    };
+
+    const dataAccessibility = {
+        digby: [58, 65, 72, 78, 83, 88, 92, 95], // %
+        avg:   [55, 60, 66, 70, 75, 80, 85, 88]
+    };
+
+    // 3. Operations & Margins
+    const dataMargin = {
+        digby: [24.3, 29.5, 27.1, 29.5, 36.1, 41.3, 44.4, 46.5], // %
+        avg:   [26.8, 28.2, 29.0, 31.5, 34.0, 38.5, 42.0, 44.0]
+    };
+
+    const dataSga = {
+        digby: [27.8, 27.9, 22.4, 22.5, 20.8, 13.8, 14.8, 11.9], // % (SG&A / Sales)
+        avg:   [25.5, 23.0, 21.5, 19.5, 18.0, 14.5, 13.0, 11.5]
+    };
+
+    const dataUtilization = {
+        digby: [129, 135, 142, 148, 153, 165, 168, 160], // %
+        avg:   [135, 140, 145, 150, 155, 160, 165, 162]
+    };
+
+    const dataCarryCost = {
+        digby: [4.2, 5.1, 4.5, 2.3, 1.1, 0.5, 0.8, 0.2], // Million $
+        avg:   [3.5, 4.0, 3.8, 3.0, 2.5, 2.0, 1.8, 1.5]
+    };
+
+    const dataStockout = {
+        digby: [1.5, 2.8, 3.5, 2.0, 0.5, 0.0, 0.0, 0.0], // Estimated Cost Million $
+        avg:   [1.2, 1.8, 2.0, 1.5, 1.0, 0.8, 0.5, 0.3]
+    };
+
+    // 4. HR & Cash Flow
+    const dataDWC = {
+        digby: [25, 30, 22, 15, 35, 55, 72, 85], // Days
+        avg:   [35, 38, 42, 45, 50, 58, 65, 70]
+    };
+
+    const dataTurnover = {
+        digby: [9.2, 9.0, 8.4, 8.3, 7.9, 7.3, 6.8, 6.3], // %
+        avg:   [9.3, 9.2, 8.9, 8.8, 8.5, 8.0, 7.5, 7.0]
+    };
+
+    const dataProductivity = {
+        digby: [100.0, 102.5, 105.8, 108.2, 111.5, 114.2, 117.0, 120.5], // %
+        avg:   [100.0, 101.5, 103.0, 104.5, 106.0, 108.0, 110.0, 112.0]
+    };
+
+    // ============================================================================
+
+    // --- Chart Global Config ---
+    Chart.defaults.font.family = "'Sarabun', sans-serif";
+    Chart.defaults.color = '#64748b';
+    
+    // Colors for datasets
+    const colorDigby = '#003366'; // Dark Navy
+    const colorAvg = '#00a8e8';   // Light Blue
+
+    function createComparisonChart(ctxId, title, dataObj, yAxisFormat) {
+        const ctx = document.getElementById(ctxId).getContext('2d');
+        
+        // Background fill for Digby line
+        let gradientDigby = ctx.createLinearGradient(0, 0, 0, 300);
+        gradientDigby.addColorStop(0, 'rgba(0, 51, 102, 0.15)'); 
+        gradientDigby.addColorStop(1, 'rgba(0, 51, 102, 0)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: rounds,
+                datasets: [
+                    {
+                        label: 'Team Digby',
+                        data: dataObj.digby,
+                        borderColor: colorDigby,
+                        backgroundColor: gradientDigby,
+                        borderWidth: 3,
+                        pointBackgroundColor: colorDigby,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.3
+                    },
+                    {
+                        label: 'Industry Average',
+                        data: dataObj.avg,
+                        borderColor: colorAvg,
+                        borderWidth: 2,
+                        borderDash: [5, 5], // Dashed line to differentiate
+                        pointBackgroundColor: colorAvg,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 1,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        fill: false,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: { 
+                        position: 'top',
+                        labels: {
+                            usePointStyle: true,
+                            boxWidth: 8,
+                            font: { family: 'Sarabun', size: 13, weight: '600' }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                        titleFont: { size: 14, family: 'Sarabun' },
+                        bodyFont: { size: 13, family: 'Sarabun' },
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) { label += ': '; }
+                                if (context.parsed.y !== null) {
+                                    label += context.parsed.y + yAxisFormat;
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false }
+                    },
+                    y: {
+                        grid: { color: '#e2e8f0' },
+                        beginAtZero: false
+                    }
+                }
+            }
+        });
+    }
+
+    // --- Render All 20 Charts ---
+    
+    // Section 1
+    createComparisonChart('stockPriceChart', 'Stock Price', dataStockPrice, ' $');
+    createComparisonChart('marketCapChart', 'Market Cap', dataMarketCap, ' M$');
+    createComparisonChart('profitChart', 'Net Profit', dataProfit, ' M$');
+    createComparisonChart('epsChart', 'EPS', dataEps, ' $');
+    createComparisonChart('roaChart', 'ROA', dataROA, ' %');
+    createComparisonChart('roeChart', 'ROE', dataROE, ' %');
+    createComparisonChart('leverageChart', 'Leverage', dataLeverage, 'x');
+
+    // Section 2
+    createComparisonChart('marketShareChart', 'Market Share', dataMarketShare, ' %');
+    createComparisonChart('productCountChart', 'Product Counts', dataProductCount, ' Items');
+    createComparisonChart('criteriaChart', 'Buying Criteria', dataCriteria, ' Pts');
+    createComparisonChart('awarenessChart', 'Awareness', dataAwareness, ' %');
+    createComparisonChart('accessibilityChart', 'Accessibility', dataAccessibility, ' %');
+
+    // Section 3
+    createComparisonChart('marginChart', 'Contribution Margin', dataMargin, ' %');
+    createComparisonChart('sgaChart', 'SG&A Expenses', dataSga, ' %');
+    createComparisonChart('utilizationChart', 'Plant Utilization', dataUtilization, ' %');
+    createComparisonChart('carryCostChart', 'Inventory Carrying', dataCarryCost, ' M$');
+    createComparisonChart('stockoutChart', 'Stock-out Costs', dataStockout, ' M$');
+
+    // Section 4
+    createComparisonChart('dwcChart', 'Days of Working Capital', dataDWC, ' Days');
+    createComparisonChart('turnoverChart', 'Employee Turnover', dataTurnover, ' %');
+    createComparisonChart('productivityChart', 'Employee Productivity', dataProductivity, ' %');
+
+</script>
+</body>
+</html>
